@@ -1,0 +1,41 @@
+import React from 'react';
+import Link from 'next/link';
+
+interface HeaderProps {
+  title?: string;
+  subtitle?: string;
+}
+
+export function Header({ title = 'Bet Check', subtitle = 'AI-Powered Sports Betting Insights' }: HeaderProps) {
+  return (
+    <header className="border-b border-gray-800 bg-dark-bg/80 backdrop-blur-sm sticky top-0 z-50">
+      <div className="max-w-6xl mx-auto px-4 py-4">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-neon-green to-neon-blue rounded-lg flex items-center justify-center">
+              <span className="text-xl font-bold text-black">BC</span>
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white neon-text">{title}</h1>
+              <p className="text-xs text-gray-400">{subtitle}</p>
+            </div>
+          </Link>
+          
+          <nav className="flex items-center space-x-4">
+            <Link 
+              href="/" 
+              className="text-gray-300 hover:text-neon-green transition-colors text-sm"
+            >
+              Games
+            </Link>
+            <span className="text-gray-600">|</span>
+            <span className="text-gray-400 text-sm">
+              NBA Only • v1.0
+            </span>
+          </nav>
+        </div>
+      </div>
+    </header>
+  );
+}
+

@@ -1,0 +1,216 @@
+import React, { useEffect, useState } from 'react';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import Link from 'next/link';
+import { format, parseISO } from 'date-fns';
+import { Header } from '@/components/Header';
+import { ConfidenceMeter } from '@/components/ConfidenceMeter';
+import { AffiliateLinks } from '@/components/AffiliateLinks';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/Card';
+import { getGameDetail, GameDetail as GameDetailType } from '@/lib/api';
+
+export default function GameDetailPage() {
+  const router = useRouter();
+  const { gameId } = router.query;
+  const [gameDetail, setGameDetail] = useState<GameDetailType | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!gameId) return;
+    
+    async function fetchGameDetail() {
+      try {
+        setLoading(true);
+        const data = await getGameDetail(gameId as string, 'NBA');
+        setGameDetail(data);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching game detail:', err);
+        setError('Failed to load game details');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchGameDetail();
+  }, [gameId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-dark-bg">
+        <Header />
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          <div className="space-y-6">
+            <div className="skeleton h-12 w-64" />
+            <div className="skeleton h-48" />
+            <div className="skeleton h-64" />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || !gameDetail) {
+    return (
+      <div className="min-h-screen bg-dark-bg">
+        <Header />
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          <Card>
+            <CardContent className="text-center py-12">
+              <p className="text-red-400 mb-4">{error || 'Game not found'}</p>
+              <Link href="/" className="text-neon-green hover:underline">
+                ← Back to Games
+              </Link>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    );
+  }
+
+  const { game, odds, prediction, affiliate_links } = gameDetail;
+
+  return (
+    <>
+      <Head>
+        <title>{game.away_team} @ {game.home_team} - Bet Check</title>
+        <meta name="description" content={`Betting prediction for ${game.away_team} vs ${game.home_team}`} />
+      </Head>
+      
+      <div className="min-h-screen bg-dark-bg">
+        <Header />
+        
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          {/* Back Link */}
+          <Link href="/" className="text-gray-400 hover:text-neon-green text-sm mb-6 inline-block">
+            ← Back to Games
+          </Link>
+          
+          {/* Game Header */}
+          <Card className="mb-6">
+            <CardContent className="py-6">
+              <div className="text-center">
+                <span className="text-sm text-gray-400">
+                  {format(parseISO(game.start_time), 'EEEE, MMMM d, yyyy • h:mm a')}
+                </span>
+                
+                <div className="flex items-center justify-center mt-4 space-x-6">
+                  <div className="text-center">
+                    <span className="text-3xl font-bold text-white block">{game.away_team}</span>
+                    <span className="text-sm text-gray-500">Away</span>
+                  </div>
+                  <span className="text-gray-600 text-xl font-bold">@</span>
+                  <div className="text-center">
+                    <span className="text-3xl font-bold text-white block">{game.home_team}</span>
+                    <span className="text-sm text-gray-500">Home</span>
+                  </div>
+                </div>
+                
+                <span className={`inline-block mt-4 px-3 py-1 rounded-full text-sm ${
+                  game.status === 'scheduled' 
+                    ? 'bg-green-900/30 text-green-400' 
+                    : 'bg-yellow-900/30 text-yellow-400'
+                }`}>
+                  {game.status}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* Prediction Section */}
+          {prediction && (
+            <Card className="mb-6 border-neon-green/30">
+              <CardHeader>
+                <CardTitle>Model Prediction</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Prediction */}
+                  <div>
+                    <div className="mb-4">
+                      <span className="text-sm text-gray-400">Predicted Winner</span>
+                      <p className="text-2xl font-bold text-white">
+                        {prediction.predicted_winner === 'Home' ? game.home_team : game.away_team}
+                      </p>
+                      <p className="text-sm text-gray-400 mt-1">
+                        Model Line: {prediction.model_line ? `${prediction.model_line > 0 ? '+' : ''}${prediction.model_line}` : 'N/A'}
+                      </p>
+                    </div>
+                    
+                    <ConfidenceMeter 
+                      confidence={prediction.confidence} 
+                      valueRating={prediction.value_rating}
+                    />
+                  </div>
+                  
+                  {/* Reasons */}
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">
+                      Key Factors
+                    </h4>
+                    <ul className="space-y-2">
+                      {prediction.reasons.map((reason, index) => (
+                        <li key={index} className="flex items-start space-x-2">
+                          <span className="text-neon-green mt-1">•</span>
+                          <span className="text-gray-300 text-sm">{reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Odds Section */}
+          {odds && (
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Current Odds</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 bg-dark-bg rounded-lg">
+                    <span className="text-sm text-gray-400 block">Home ML</span>
+                    <span className="text-xl font-bold text-white">
+                      {odds.home_ml ? (odds.home_ml > 0 ? `+${odds.home_ml}` : odds.home_ml) : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="text-center p-4 bg-dark-bg rounded-lg">
+                    <span className="text-sm text-gray-400 block">Away ML</span>
+                    <span className="text-xl font-bold text-white">
+                      {odds.away_ml ? (odds.away_ml > 0 ? `+${odds.away_ml}` : odds.away_ml) : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="text-center p-4 bg-dark-bg rounded-lg">
+                    <span className="text-sm text-gray-400 block">Spread</span>
+                    <span className="text-xl font-bold text-white">
+                      {odds.home_spread ? `${odds.home_spread > 0 ? '+' : ''}${odds.home_spread}` : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="text-center p-4 bg-dark-bg rounded-lg">
+                    <span className="text-sm text-gray-400 block">O/U</span>
+                    <span className="text-xl font-bold text-white">
+                      {odds.over_under || 'N/A'}
+                    </span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Affiliate Links */}
+          <AffiliateLinks links={affiliate_links} gameId={game.id} />
+          
+          {/* Footer */}
+          <div className="mt-8 text-center text-xs text-gray-500">
+            <p>Odds may change. Verify before betting.</p>
+            <p className="mt-1">18+ • Bet responsibly</p>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
+

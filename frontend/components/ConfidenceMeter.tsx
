@@ -1,0 +1,49 @@
+import React from 'react';
+
+interface ConfidenceMeterProps {
+  confidence: number;
+  valueRating: 'high' | 'medium' | 'low';
+}
+
+export function ConfidenceMeter({ confidence, valueRating }: ConfidenceMeterProps) {
+  const getConfidenceColor = () => {
+    if (confidence >= 70) return 'confidence-high';
+    if (confidence >= 55) return 'confidence-medium';
+    return 'confidence-low';
+  };
+
+  const getValueBadgeClass = () => {
+    switch (valueRating) {
+      case 'high': return 'value-high';
+      case 'medium': return 'value-medium';
+      case 'low': return 'value-low';
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Confidence Bar */}
+      <div>
+        <div className="flex justify-between items-center mb-1">
+          <span className="text-sm text-gray-400">Model Confidence</span>
+          <span className="text-sm font-semibold text-white">{confidence.toFixed(1)}%</span>
+        </div>
+        <div className="h-3 bg-gray-700 rounded-full overflow-hidden">
+          <div 
+            className={`h-full ${getConfidenceColor()} transition-all duration-500`}
+            style={{ width: `${confidence}%` }}
+          />
+        </div>
+      </div>
+      
+      {/* Value Rating Badge */}
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-gray-400">Value Rating</span>
+        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${getValueBadgeClass()}`}>
+          {valueRating}
+        </span>
+      </div>
+    </div>
+  );
+}
+

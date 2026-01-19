@@ -1,0 +1,162 @@
+"""
+Simple Prediction Logic for Bet Check MVP
+Uses basic factors to generate predictions (expand later)
+"""
+import random
+from typing import Dict, Any, List
+
+# Simple home court advantage factor
+HOME_ADVANTAGE = 2.5
+
+# Rest days impact
+REST_BONUS = {
+    0: -1.5,  # Back-to-back (disadvantage)
+    1: 0,
+    2: 0.5,
+    3: 1.0,
+    4+: 1.5,
+}
+
+# Recent form weights (simplified)
+def get_team_strength(team_name: str) -> float:
+    """Get a baseline strength rating for a team (0-100)"""
+    # In production, this would come from actual data
+    # For MVP, use random but consistent values
+    team_hashes = {
+        'Celtics': 92, 'Nuggets': 90, 'Thunder': 89, 'Bucks': 88,
+        'Lakers': 85, 'Warriors': 84, 'Suns': 83, 'Heat': 82,
+        'Cavaliers': 81, 'Knicks': 80, 'Clippers': 79, 'Mavericks': 78,
+        'Kings': 77, 'Pelicans': 76, 'Magic': 75, 'Rockets': 74,
+        'Bulls': 73, 'Hawks': 72, 'Pacers': 71, 'Grizzlies': 70,
+        'Spurs': 68, 'Wizards': 67, 'Hornets': 66, 'Raptors': 65,
+        'Jazz': 64, 'Blazers': 63, 'Pistons': 62, 'Nets': 61,
+    }
+    return team_hashes.get(team_name, 75)
+
+
+def generate_prediction(
+    home_team: str,
+    away_team: str,
+    market_line: float | None = None,
+    days_rest_home: int = 2,
+    days_rest_away: int = 2
+) -> Dict[str, Any]:
+    """
+    Generate a prediction for a game
+    
+    Args:
+        home_team: Home team name
+        away_team: Away team name
+        market_line: Current market spread (if available)
+        days_rest_home: Days since home team's last game
+        days_rest_away: Days since away team's last game
+    
+    Returns:
+        Prediction dictionary
+    """
+    # Get team strengths
+    home_strength = get_team_strength(home_team)
+    away_strength = get_team_strength(away_team)
+    
+    # Calculate base spread (from model perspective)
+    base_spread = ((home_strength - away_strength) / 2) + HOME_ADVANTAGE
+    
+    # Adjust for rest
+    base_spread += REST_BONUS.get(days_rest_home, 0) - REST_BONUS.get(days_rest_away, 0)
+    
+    # Determine predicted winner
+    predicted_winner = "Home" if base_spread > 0 else "Away"
+    
+    # Calculate confidence (0-100)
+    # More confident when model spread differs from market
+    if market_line is not None:
+        line_difference = abs(base_spread - market_line)
+        confidence = min(85, 55 + (line_difference * 10))
+    else:
+        confidence = random.uniform(55, 75)
+    
+    confidence = round(confidence, 1)
+    
+    # Determine value rating
+    if market_line is not None and abs(base_spread - market_line) >= 3:
+        value_rating = "high"
+    elif market_line is not None and abs(base_spread - market_line) >= 1.5:
+        value_rating = "medium"
+    else:
+        value_rating = "low"
+    
+    # Generate reasons
+    reasons = []
+    
+    # Home court advantage
+    if days_rest_home > days_rest_away:
+        reasons.append(f"Home team more rested ({days_rest_home} vs {days_rest_away} days)")
+    elif days_rest_home < days_rest_away:
+        reasons.append(f"Away team more rested ({days_rest_away} vs {days_rest_home} days)")
+    
+    # Team strength difference
+    strength_diff = abs(home_strength - away_strength)
+    if strength_diff >= 10:
+        stronger = home_team if home_strength > away_strength else away_team
+        reasons.append(f"{stronger} has stronger recent form")
+    
+    # Market comparison
+    if market_line is not None:
+        if base_spread > market_line + 1:
+            reasons.append(f"Model likes favorite more than market (+{round(base_spread - market_line, 1)})")
+        elif base_spread < market_line - 1:
+            reasons.append(f"Model likes underdog more than market ({round(base_spread - market_line, 1)})")
+    
+    # Add general reason if none yet
+    if not reasons:
+        reasons.append("Model slight edge to home team")
+    
+    return {
+        "predicted_winner": predicted_winner,
+        "confidence": confidence,
+        "model_line": round(base_spread, 1),
+        "reasons": reasons,
+        "value_rating": value_rating
+    }
+
+
+def quick_predict(home_team: str, away_team: str) -> Dict[str, Any]:
+    """
+    Quick prediction with minimal data
+    """
+    home_strength = get_team_strength(home_team)
+    away_strength = get_team_strength(away_team)
+    
+    base_spread = ((home_strength - away_strength) / 2) + HOME_ADVANTAGE
+    
+    predicted_winner = "Home" if base_spread > 0 else "Away"
+    confidence = random.uniform(55, 75)
+    
+    return {
+        "predicted_winner": predicted_winner,
+        "confidence": round(confidence, 1),
+        "model_line": round(base_spread, 1),
+        "reasons": ["Home court advantage", "Model projection"],
+        "value_rating": "low"
+    }
+
+
+if __name__ == "__main__":
+    # Test predictions
+    print("Bet Check MVP - Prediction Test")
+    print("=" * 40)
+    
+    test_games = [
+        ("Lakers", "Celtics", 3.5),
+        ("Warriors", "Suns", -2.5),
+        ("Nuggets", "Thunder", 1.5),
+    ]
+    
+    for home, away, line in test_games:
+        pred = generate_prediction(home, away, market_line=line, days_rest_home=2, days_rest_away=1)
+        print(f"\n{away} @ {home}")
+        print(f"  Predicted: {pred['predicted_winner']}")
+        print(f"  Confidence: {pred['confidence']}%")
+        print(f"  Value: {pred['value_rating']}")
+        print(f"  Reasons: {pred['reasons']}")
+

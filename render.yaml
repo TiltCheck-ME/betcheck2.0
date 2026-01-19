@@ -1,0 +1,26 @@
+# Bet Check MVP - Render.com Blueprint
+# Deploy: https://dashboard.render.com/blueprints
+
+databases:
+  - name: betcheck-db
+    databaseName: betcheck
+    user: betcheck
+    plan: free
+
+services:
+  - type: web
+    name: betcheck-backend
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: betcheck-db
+          property: connectionString
+      - key: ODDS_API_KEY
+      - key: SUPABASE_URL
+      - key: SUPABASE_ANON_KEY
+

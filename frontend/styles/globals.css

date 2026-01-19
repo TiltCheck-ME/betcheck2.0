@@ -1,0 +1,315 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --neon-green: #00FF88;
+  --neon-blue: #00D4FF;
+  --neon-cyan: #00FFFF;
+  --neon-purple: #8B5CF6;
+  --neon-red: #FF4444;
+  --neon-yellow: #FFFF00;
+  --neon-pink: #FF0080;
+}
+
+body {
+  background-color: #0A0A0F;
+  color: #FFFFFF;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Inter', sans-serif;
+}
+
+/* Responsive typography */
+.text-responsive {
+  @apply text-base;
+}
+
+@media (min-width: 640px) {
+  .text-responsive {
+    @apply text-lg;
+  }
+}
+
+@media (min-width: 1024px) {
+  .text-responsive {
+    @apply text-xl;
+  }
+}
+
+/* Spacing utilities */
+.section-spacing {
+  @apply py-6 px-4;
+}
+
+@media (min-width: 640px) {
+  .section-spacing {
+    @apply py-8 px-6;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section-spacing {
+    @apply py-10 px-8;
+  }
+}
+
+/* Neon glow effects */
+.neon-border {
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.1);
+}
+
+.neon-border-green {
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.1);
+}
+
+.neon-border-cyan {
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+}
+
+.neon-border-red {
+  border: 1px solid rgba(255, 68, 68, 0.3);
+  box-shadow: 0 0 10px rgba(255, 68, 68, 0.1);
+}
+
+.neon-text-green {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.neon-text-cyan {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+.neon-text-red {
+  color: var(--neon-red);
+  text-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+}
+
+.neon-button {
+  background: linear-gradient(135deg, var(--neon-green) 0%, #00CC6A 100%);
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+  transition: all 0.3s ease;
+}
+
+.neon-button:hover {
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+  transform: translateY(-2px);
+}
+
+.neon-button-secondary {
+  background: linear-gradient(135deg, var(--neon-cyan) 0%, #00CCCC 100%);
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+}
+
+.neon-button-secondary:hover {
+  box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+}
+
+/* Confidence meter gradient */
+.confidence-high {
+  background: linear-gradient(90deg, #00FF88 0%, #00FF88 75%, #FFFF00 100%);
+}
+
+.confidence-medium {
+  background: linear-gradient(90deg, #00FF88 0%, #FFFF00 100%);
+}
+
+.confidence-low {
+  background: linear-gradient(90deg, #FFFF00 0%, #FF0080 100%);
+}
+
+/* Card styles */
+.card {
+  background: #151520;
+  border: 1px solid #2A2A3A;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 20px;
+  }
+}
+
+.card:hover {
+  border-color: rgba(0, 255, 136, 0.3);
+}
+
+/* High contrast text for accessibility */
+.text-high-contrast {
+  color: #FFFFFF;
+}
+
+.text-medium-contrast {
+  color: #E0E0E0;
+}
+
+.text-low-contrast {
+  color: #A0A0A0;
+}
+
+/* Affiliate link buttons */
+.affiliate-btn {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 14px;
+}
+
+@media (min-width: 640px) {
+  .affiliate-btn {
+    padding: 14px 28px;
+    font-size: 16px;
+  }
+}
+
+.affiliate-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Loading skeleton - optimized for performance */
+.skeleton {
+  background: linear-gradient(90deg, #1a1a2e 25%, #2a2a3e 50%, #1a1a2e 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Value rating badges */
+.value-high {
+  background: linear-gradient(135deg, #00FF88 0%, #00CC6A 100%);
+  color: #000;
+  font-weight: 600;
+}
+
+.value-medium {
+  background: linear-gradient(135deg, #FFFF00 0%, #FFCC00 100%);
+  color: #000;
+  font-weight: 600;
+}
+
+.value-low {
+  background: linear-gradient(135deg, #FF0080 0%, #CC0066 100%);
+  color: #FFF;
+  font-weight: 600;
+}
+
+/* Loss/warning color for accessibility */
+.text-loss {
+  color: var(--neon-red);
+}
+
+.bg-loss {
+  background-color: rgba(255, 68, 68, 0.2);
+  border-color: rgba(255, 68, 68, 0.3);
+}
+
+/* Highlight accent */
+.text-highlight {
+  color: var(--neon-cyan);
+}
+
+/* Grid responsive layouts */
+.game-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .game-grid {
+    gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .game-grid {
+    gap: 24px;
+  }
+}
+
+/* Team display */
+.team-names {
+  @apply flex items-center justify-between gap-4;
+}
+
+@media (min-width: 640px) {
+  .team-names {
+    @apply gap-6;
+  }
+}
+
+.team-name {
+  @apply text-lg font-semibold;
+}
+
+@media (min-width: 640px) {
+  .team-name {
+    @apply text-xl;
+  }
+}
+
+@media (min-width: 1024px) {
+  .team-name {
+    @apply text-2xl;
+  }
+}
+
+/* Odds display grid */
+.odds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .odds-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+}
+
+/* Prediction section */
+.prediction-section {
+  @apply grid gap-6;
+}
+
+@media (min-width: 768px) {
+  .prediction-section {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Section headers */
+.section-header {
+  @apply text-lg font-semibold mb-4;
+}
+
+@media (min-width: 640px) {
+  .section-header {
+    @apply text-xl mb-6;
+  }
+}
+

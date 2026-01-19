@@ -1,0 +1,93 @@
+import React, { useEffect, useState } from 'react';
+import Head from 'next/head';
+import { Header } from '@/components/Header';
+import { GamesList } from '@/components/GamesList';
+import { getGames, Game } from '@/lib/api';
+
+export default function HomePage() {
+  const [games, setGames] = useState<Game[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchGames() {
+      try {
+        setLoading(true);
+        const data = await getGames('NBA', 5);
+        setGames(data);
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching games:', err);
+        setError('Failed to load games. Using mock data.');
+        // Set fallback mock data
+        setGames([
+          {
+            id: '401589356',
+            home_team: 'Lakers',
+            away_team: 'Celtics',
+            status: 'scheduled',
+            start_time: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+            sport: 'NBA'
+          },
+          {
+            id: '401589357',
+            home_team: 'Warriors',
+            away_team: 'Suns',
+            status: 'scheduled',
+            start_time: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString(),
+            sport: 'NBA'
+          }
+        ]);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchGames();
+  }, []);
+
+  return (
+    <>
+      <Head>
+        <title>Bet Check - NBA Betting Predictions</title>
+        <meta name="description" content="AI-powered NBA betting insights and predictions" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
+      
+      <div className="min-h-screen bg-dark-bg">
+        <Header />
+        
+        <main className="max-w-4xl mx-auto px-4 py-8">
+          {/* Hero Section */}
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-bold text-white mb-2">
+              NBA Betting Insights
+            </h2>
+            <p className="text-gray-400 max-w-lg mx-auto">
+              Real-time predictions with confidence scores. See where the model disagrees 
+              with the market to spot potential value.
+            </p>
+          </div>
+          
+          {/* Error Banner */}
+          {error && (
+            <div className="mb-6 p-4 bg-yellow-900/20 border border-yellow-700/50 rounded-lg">
+              <p className="text-yellow-400 text-sm">{error}</p>
+            </div>
+          )}
+          
+          {/* Games List */}
+          <GamesList games={games} loading={loading} />
+          
+          {/* Footer */}
+          <div className="mt-12 text-center text-sm text-gray-500">
+            <p>Data from ESPN • Odds from The Odds API</p>
+            <p className="mt-2">Bet responsibly. 18+ only.</p>
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
+

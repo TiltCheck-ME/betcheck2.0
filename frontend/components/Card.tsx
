@@ -1,0 +1,56 @@
+import React from 'react';
+
+interface CardProps {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}
+
+export function Card({ children, className = '', onClick }: CardProps) {
+  return (
+    <div 
+      className={`card ${onClick ? 'cursor-pointer hover:border-neon-green/50 transition-all' : ''} ${className}`}
+      onClick={onClick}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface CardHeaderProps {
+  children: React.ReactNode;
+}
+
+export function CardHeader({ children }: CardHeaderProps) {
+  return (
+    <div className="mb-4 border-b border-gray-700 pb-2">
+      {children}
+    </div>
+  );
+}
+
+interface CardTitleProps {
+  children: React.ReactNode;
+}
+
+export function CardTitle({ children }: CardTitleProps) {
+  return (
+    <h3 className="text-lg font-semibold text-white">
+      {children}
+    </h3>
+  );
+}
+
+interface CardContentProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function CardContent({ children, className = '' }: CardContentProps) {
+  return (
+    <div className={className}>
+      {children}
+    </div>
+  );
+}
+
